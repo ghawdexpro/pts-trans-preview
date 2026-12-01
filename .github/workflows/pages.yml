@@ -12,24 +12,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pages:
-    runs-on: [self-hosted, macOS, X64, filip-v2-native-pages]
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Set up GNU tar
-        run: |
-          set -eu
-          test -x "$HOME/.local/share/github-pages-gnu-tar/bin/gtar"
-          echo "$HOME/.local/share/github-pages-gnu-tar/bin" >> "$GITHUB_PATH"
-      - name: Use Filip's Ruby
-        run: |
-          set -eu
-          ruby_bin="$HOME/.local/share/github-pages-ruby/ruby-3.2.9/bin"
-          test -x "$ruby_bin/ruby"
-          "$ruby_bin/gem" list --local github-pages --exact --version 233 --installed
-          echo "$ruby_bin" >> "$GITHUB_PATH"
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        with:
+          ruby-version: '3.2.9'
+      - name: Install GitHub Pages dependencies
+        run: gem install github-pages --version 233 --no-document
       - name: Build the existing GitHub Pages site
         env:
           JEKYLL_ENV: production
@@ -47,7 +41,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: pages
-    runs-on: [self-hosted, macOS, X64, filip-v2-native-pages]
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
     steps:
